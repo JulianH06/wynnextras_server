@@ -6,6 +6,7 @@ import com.julianh06.wynnextras_server.repository.*;
 import com.julianh06.wynnextras_server.service.GuildStatsService;
 import com.julianh06.wynnextras_server.service.AuthService;
 import com.julianh06.wynnextras_server.service.PlayerDataDeletionService;
+import com.julianh06.wynnextras_server.service.ProfileTitleService;
 import com.julianh06.wynnextras_server.service.VerifiedUserLoader;
 import com.julianh06.wynnextras_server.service.WynncraftUsageStatsService;
 import jakarta.transaction.Transactional;
@@ -43,6 +44,27 @@ public class AdminController {
     @Autowired private WynncraftUsageStatsService wynncraftUsageStatsService;
     @Autowired private PlayerDataDeletionService playerDataDeletionService;
     @Autowired private AuthService authService;
+    @Autowired private ProfileTitleService profileTitleService;
+
+    @PostMapping("/reload-profile-titles")
+    public ResponseEntity<?> reloadProfileTitles() {
+        try {
+            logger.info("Admin triggered profile titles reload");
+            int count = profileTitleService.reload();
+            return ResponseEntity.ok(Map.of(
+                    "status", "success",
+                    "message", "Profile titles reloaded successfully",
+                    "profileTitleCount", count,
+                    "source", profileTitleService.getSource()
+            ));
+        } catch (Exception e) {
+            logger.error("Error reloading profile titles", e);
+            return ResponseEntity.internalServerError().body(Map.of(
+                    "status", "error",
+                    "message", "Failed to reload profile titles: " + e.getMessage()
+            ));
+        }
+    }
 
     /**
      * Reload verified users from file

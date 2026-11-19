@@ -8,3 +8,6 @@ spring.datasource.password=yourPassword
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
 spring.jpa.open-in-view=false
+
+# Editable at runtime; POST /admin/reload-profile-titles applies changes without a restart.
+profile-titles.file=${PROFILE_TITLES_FILE:config/profile_titles.txt}

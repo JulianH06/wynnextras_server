@@ -1754,6 +1754,13 @@ public class WynnextrasServerApplication {
 				      </div>
 				    </div>
 				    <div class="card">
+				      <div class="card-title">Reload profile titles</div>
+				      <div class="card-desc">Reloads profile titles from config/profile_titles.txt without restarting the server. Format: username=title.</div>
+				      <div class="card-actions">
+				        <button class="btn btn-accent" onclick="reloadProfileTitles()">↻ Reload</button>
+				      </div>
+				    </div>
+				    <div class="card">
 				      <div class="card-title">Capture Wynncraft usage snapshot</div>
 				      <div class="card-desc">
 				        Immediately fetches the current Wynncraft online list and recalculates the usage snapshot for the current UTC day.
@@ -2082,6 +2089,21 @@ public class WynnextrasServerApplication {
 					      toast('✗ ' + e.message, 'err');
 					    }
 					  }
+
+				  async function reloadProfileTitles() {
+				    toast('Reload...', 'inf');
+				    try {
+				      const r = await api('POST', '/admin/reload-profile-titles');
+				      if (r.ok) {
+				        const data = JSON.parse(r.text);
+				        toast(`✓ Profile titles loaded: ${data.profileTitleCount}`, 'ok');
+				      } else {
+				        toast('✗ Error: ' + r.text, 'err');
+				      }
+				    } catch(e) {
+				      toast('✗ ' + e.message, 'err');
+				    }
+				  }
 
 					  async function captureUsageSnapshot() {
 					    const btn = document.getElementById('usage-snapshot-btn');
