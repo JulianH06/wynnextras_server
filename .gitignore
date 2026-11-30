@@ -44,3 +44,6 @@ build/
 ### Application Properties with Secrets ###
 application-local.properties
 application-prod.properties
+
+# Runtime WEBuilder last-known-good state
+/config/webuilder-compatibility.json
