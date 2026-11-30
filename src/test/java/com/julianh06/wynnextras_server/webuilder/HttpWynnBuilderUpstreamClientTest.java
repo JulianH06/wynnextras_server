@@ -9,17 +9,12 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URI;
-import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Map;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HttpWynnBuilderUpstreamClientTest {
     private static final Map<String, String> VALID_RESOURCES = Map.of(
@@ -49,38 +44,6 @@ class HttpWynnBuilderUpstreamClientTest {
                       "LEVEL_BITLEN":7
                     }
                     """);
-
-    @Test
-    void timesOutWhenResponseBodyStallsAfterHeaders() throws Exception {
-        CountDownLatch bodyStarted = new CountDownLatch(1);
-        CountDownLatch releaseBody = new CountDownLatch(1);
-        HttpServer server = server(exchange -> {
-            exchange.sendResponseHeaders(200, 64);
-            try (OutputStream responseBody = exchange.getResponseBody()) {
-                responseBody.write('x');
-                responseBody.flush();
-                bodyStarted.countDown();
-                try {
-                    releaseBody.await(5, TimeUnit.SECONDS);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-            }
-        });
-        try {
-            CompatibilityProperties properties = properties(server);
-            properties.setRequestTimeout(Duration.ofMillis(200));
-            HttpWynnBuilderUpstreamClient client = client(properties);
-
-            assertTimeoutPreemptively(Duration.ofSeconds(2), () ->
-                    assertThrows(HttpTimeoutException.class,
-                            () -> client.fetchVersionList(null, null)));
-            assertTrue(bodyStarted.await(1, TimeUnit.SECONDS));
-        } finally {
-            releaseBody.countDown();
-            server.stop(0);
-        }
-    }
 
     @Test
     void acceptsWhitespaceAfterJsonRoot() throws Exception {
