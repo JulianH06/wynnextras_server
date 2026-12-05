@@ -36,7 +36,8 @@ public record CompatibilityManifest(
             String ingredients,
             String recipes,
             String tomes,
-            String encodingConstants) {
+            String encodingConstants,
+            String majorIds) {
 
         public static Resources defaults() {
             return new Resources(
@@ -46,7 +47,8 @@ public record CompatibilityManifest(
                     "ingreds.json",
                     "recipes.json",
                     "tomes.json",
-                    "encoding_consts.json");
+                    "encoding_consts.json",
+                    "majid.json");
         }
 
         public List<ResourceDefinition> definitions() {
@@ -57,7 +59,8 @@ public record CompatibilityManifest(
                     new ResourceDefinition("ingredients", ingredients),
                     new ResourceDefinition("recipes", recipes),
                     new ResourceDefinition("tomes", tomes),
-                    new ResourceDefinition("encodingConstants", encodingConstants));
+                    new ResourceDefinition("encodingConstants", encodingConstants),
+                    new ResourceDefinition("majorIds", majorIds));
         }
     }
 

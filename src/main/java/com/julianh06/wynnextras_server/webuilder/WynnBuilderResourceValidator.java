@@ -17,6 +17,7 @@ public class WynnBuilderResourceValidator {
             case "recipes" -> requireNonEmptyArrayField(root, "recipes", resourceName);
             case "tomes" -> requireNonEmptyArrayField(root, "tomes", resourceName);
             case "encodingConstants" -> validateEncodingConstants(root);
+            case "majorIds" -> requireNonEmptyObject(root, resourceName);
             default -> throw new CompatibilityValidationException("Unknown manifest resource: " + resourceName);
         }
     }

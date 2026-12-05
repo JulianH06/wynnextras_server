@@ -24,6 +24,7 @@ class HttpWynnBuilderUpstreamClientTest {
             "ingreds.json", "[{}]",
             "recipes.json", "{\"recipes\":[{}]}",
             "tomes.json", "{\"tomes\":[{}]}",
+            "majid.json", "{\"FISSION\":{}}",
             "encoding_consts.json", """
                     {
                       "EQUIPMENT_KIND":{"NORMAL":0,"CRAFTED":1,"CUSTOM":2,"BITLEN":2},
