@@ -1,6 +1,7 @@
 package com.julianh06.wynnextras_server.controller;
 
 import com.julianh06.wynnextras_server.WynncraftService;
+import com.julianh06.wynnextras_server.AspectRepository;
 import com.julianh06.wynnextras_server.entity.WynncraftUsageSnapshot;
 import com.julianh06.wynnextras_server.repository.*;
 import com.julianh06.wynnextras_server.service.GuildStatsService;
@@ -39,6 +40,7 @@ public class AdminController {
     @Autowired private LootrunLootPoolApprovedRepository lootrunApprovedRepo;
     @Autowired private LootrunLootPoolSubmissionRepository lootrunSubmissionRepo;
     @Autowired private PersonalAspectRepository personalAspectRepo;
+    @Autowired private AspectRepository aspectRepo;
     @Autowired private GuildStatsService guildStatsService;
     @Autowired private WynncraftService wynncraftService;
     @Autowired private WynncraftUsageStatsService wynncraftUsageStatsService;
@@ -182,12 +184,17 @@ public class AdminController {
         if (aspectName == null || aspectName.isBlank()) {
             return ResponseEntity.badRequest().body("aspectName must not be blank");
         }
-        int deleted = personalAspectRepo.deleteByAspectName(aspectName);
-        logger.info("Admin wiped aspect '{}': {} entries deleted", aspectName, deleted);
+        int personalAspectsDeleted = personalAspectRepo.deleteByAspectName(aspectName);
+        int legacyAspectsDeleted = aspectRepo.deleteByName(aspectName);
+        int deleted = personalAspectsDeleted + legacyAspectsDeleted;
+        logger.info("Admin wiped aspect '{}': {} personal and {} legacy entries deleted",
+                aspectName, personalAspectsDeleted, legacyAspectsDeleted);
         return ResponseEntity.ok(Map.of(
                 "status", "success",
                 "message", "Aspect wiped: " + aspectName,
-                "deleted", deleted
+                "deleted", deleted,
+                "personalAspectsDeleted", personalAspectsDeleted,
+                "legacyAspectsDeleted", legacyAspectsDeleted
         ));
     }
 
@@ -215,9 +222,12 @@ public class AdminController {
         try {
             Set<String> currentAspectNames = wynncraftService.fetchCurrentAspectNames();
             Map<String, Object> preview = buildStaleAspectPreview(currentAspectNames);
-            int deleted = personalAspectRepo.deleteByAspectNameNotIn(currentAspectNames);
+            int personalAspectsDeleted = personalAspectRepo.deleteByAspectNameNotIn(currentAspectNames);
+            int legacyAspectsDeleted = aspectRepo.deleteByNameNotIn(currentAspectNames);
+            int deleted = personalAspectsDeleted + legacyAspectsDeleted;
 
-            logger.info("Admin wiped stale aspects: {} entries deleted", deleted);
+            logger.info("Admin wiped stale aspects: {} personal and {} legacy entries deleted",
+                    personalAspectsDeleted, legacyAspectsDeleted);
             return ResponseEntity.ok(Map.of(
                     "status", "success",
                     "message", "Stale aspects wiped",
@@ -225,6 +235,8 @@ public class AdminController {
                     "staleAspectCount", preview.get("staleAspectCount"),
                     "expectedDeleted", preview.get("totalStaleRows"),
                     "deleted", deleted,
+                    "personalAspectsDeleted", personalAspectsDeleted,
+                    "legacyAspectsDeleted", legacyAspectsDeleted,
                     "staleAspects", preview.get("staleAspects")
             ));
 
