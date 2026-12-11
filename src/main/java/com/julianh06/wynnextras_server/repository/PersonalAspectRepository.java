@@ -48,9 +48,10 @@ public interface PersonalAspectRepository extends JpaRepository<PersonalAspect, 
      * Returns list of [playerUuid, playerName, maxAspectCount]
      */
     @Query("""
-        SELECT p.playerUuid, p.playerName, COUNT(*) as maxCount
+        SELECT p.playerUuid, p.playerName, COUNT(DISTINCT p.aspectName) as maxCount
         FROM PersonalAspect p
         WHERE p.published = true
+          AND p.aspectName IN (:currentNames)
           AND ((p.rarity = 'Mythic' AND p.amount = 15)
             OR (p.rarity = 'Fabled' AND p.amount = 75)
             OR (p.rarity = 'Legendary' AND p.amount = 150))
@@ -58,7 +59,8 @@ public interface PersonalAspectRepository extends JpaRepository<PersonalAspect, 
         ORDER BY maxCount DESC
         LIMIT :limit
         """)
-    List<Object[]> findTopPlayersByMaxAspects(int limit);
+    List<Object[]> findTopPlayersByMaxAspects(@Param("currentNames") Collection<String> currentNames,
+                                               @Param("limit") int limit);
 
     /**
      * Get all players who have aspects in the database

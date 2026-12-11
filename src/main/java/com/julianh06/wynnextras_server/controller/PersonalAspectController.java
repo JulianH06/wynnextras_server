@@ -6,6 +6,7 @@ import com.julianh06.wynnextras_server.entity.PersonalAspect;
 import com.julianh06.wynnextras_server.repository.AspectPublicationPreferenceRepository;
 import com.julianh06.wynnextras_server.repository.PersonalAspectRepository;
 import com.julianh06.wynnextras_server.service.AuthService;
+import com.julianh06.wynnextras_server.WynncraftService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -36,6 +38,9 @@ public class PersonalAspectController {
 
     @Autowired
     private AuthService mojangAuth;
+
+    @Autowired
+    private WynncraftService wynncraftService;
 
     /**
      * Upload personal aspects
@@ -213,7 +218,8 @@ public class PersonalAspectController {
         }
 
         try {
-            List<Object[]> results = personalAspectRepo.findTopPlayersByMaxAspects(limit);
+            Set<String> currentAspectNames = wynncraftService.fetchCurrentAspectNames();
+            List<Object[]> results = personalAspectRepo.findTopPlayersByMaxAspects(currentAspectNames, limit);
 
             List<PersonalAspectDto.LeaderboardEntry> leaderboard = results.stream()
                 .map(row -> new PersonalAspectDto.LeaderboardEntry(
